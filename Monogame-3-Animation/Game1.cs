@@ -13,6 +13,10 @@ namespace Monogame_3_Animation
         private SpriteBatch _spriteBatch;
 
         List<Color> colors;
+        List<Texture2D> texture2D;
+
+        List<Texture2D> backgroundTextures;
+        int backgroundNum = 0;
 
         Random generator;
 
@@ -22,7 +26,12 @@ namespace Monogame_3_Animation
         SoundEffect scream;
 
         Texture2D nebulaTex;
-        Rectangle nebula;
+
+        Texture2D spaceTex;
+
+        Texture2D cosmoTex;
+
+        Texture2D backgroundTexture;
 
         Texture2D tribbleCreamTex;
         Rectangle tribbleCreamRec;
@@ -62,37 +71,41 @@ namespace Monogame_3_Animation
 
             generator = new Random();
 
-            colors = new List<Color>() { Color.PaleVioletRed, Color.Aquamarine, Color.YellowGreen, new Color (generator.Next(256), generator.Next(256), generator.Next(256)) };
+            colors = new List<Color>() { Color.PaleVioletRed, Color.Aquamarine, Color.YellowGreen, new Color(generator.Next(256), generator.Next(256), generator.Next(256)) };
+            backgroundTextures = new List<Texture2D>();
 
-            nebula = new Rectangle(0, 0, window.Width, window.Height);
 
             tribbleCreamRec = new Rectangle(generator.Next(window.Width - 100), generator.Next(window.Height - 100), 100, 100);
             tribbleCreamSpeed = new Vector2(3, 3);
             tribbleCreamColor = Color.White;
 
             tribbleBrownRec = new Rectangle(generator.Next(window.Width - 100), generator.Next(window.Height - 100), 100, 100);
-            tribbleBrownSpeed = new Vector2(2, 0);
+            tribbleBrownSpeed = new Vector2(4, 0);
 
             tribbleGreyRec = new Rectangle(generator.Next(window.Width - 100), generator.Next(window.Height - 100), 100, 100);
             tribbleGreySpeed = new Vector2(6, 2);
 
-            tribbleOrangeRec = new Rectangle(generator.Next(window.Width-100), generator.Next(window.Height - 100), 100, 100);
+            tribbleOrangeRec = new Rectangle(generator.Next(window.Width - 100), generator.Next(window.Height - 100), 100, 100);
             tribbleOrangeSpeed = new Vector2(0, 4);
 
             base.Initialize();
+            backgroundTexture = backgroundTextures[0];
         }
 
         protected override void LoadContent()
         {
             _spriteBatch = new SpriteBatch(GraphicsDevice);
 
-            nebulaTex = Content.Load<Texture2D>("Nebula");
             tribbleCreamTex = Content.Load<Texture2D>("tribbleCream");
             tribbleBrownTex = Content.Load<Texture2D>("tribbleBrown");
             tribbleGreyTex = Content.Load<Texture2D>("tribbleGrey");
             tribbleOrangeTex = Content.Load<Texture2D>("tribbleOrange");
             tribbleCoo = Content.Load<SoundEffect>("tribble_coo");
             scream = Content.Load<SoundEffect>("Scream");
+
+            backgroundTextures.Add(Content.Load<Texture2D>("Cosmo"));
+            backgroundTextures.Add(Content.Load<Texture2D>("Space"));
+            backgroundTextures.Add(Content.Load<Texture2D>("Nebula"));
 
         }
 
@@ -123,8 +136,19 @@ namespace Monogame_3_Animation
             {
                 tribbleBrownSpeed.X *= -1;
                 tribbleCoo.Play();
+                int backgroundNum = generator.Next(0, backgroundTextures.Count+1);
+
+                backgroundTexture = backgroundTextures[backgroundNum];
+
             }
             tribbleBrownRec.Y += (int)tribbleBrownSpeed.Y;
+            if (tribbleBrownRec.Bottom > window.Height || tribbleBrownRec.Top < 0)
+            {
+                backgroundNum++;
+                
+                tribbleBrownSpeed.Y *= -1;
+                tribbleCoo.Play();
+            }
 
             tribbleOrangeRec.Y += (int)tribbleOrangeSpeed.Y;
             if (tribbleOrangeRec.Bottom > window.Height || tribbleOrangeRec.Top < 0)
@@ -155,7 +179,7 @@ namespace Monogame_3_Animation
             GraphicsDevice.Clear(Color.HotPink);
             _spriteBatch.Begin();
 
-            _spriteBatch.Draw(nebulaTex, nebula, Color.White);
+            _spriteBatch.Draw(backgroundTexture, window, Color.White);
             _spriteBatch.Draw(tribbleCreamTex, tribbleCreamRec, tribbleCreamColor);
             _spriteBatch.Draw(tribbleBrownTex, tribbleBrownRec, Color.White);
             _spriteBatch.Draw(tribbleGreyTex, tribbleGreyRec, Color.White);
