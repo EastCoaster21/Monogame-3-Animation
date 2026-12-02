@@ -136,7 +136,7 @@ namespace Monogame_3_Animation
             {
                 tribbleBrownSpeed.X *= -1;
                 tribbleCoo.Play();
-                int backgroundNum = generator.Next(0, backgroundTextures.Count+1);
+                int backgroundNum = generator.Next(0, backgroundTextures.Count);
 
                 backgroundTexture = backgroundTextures[backgroundNum];
 
@@ -150,13 +150,40 @@ namespace Monogame_3_Animation
                 tribbleCoo.Play();
             }
 
+            tribbleOrangeRec.X += (int)tribbleOrangeSpeed.X;
+            if (tribbleOrangeRec.Right < 0 || tribbleOrangeRec.Left > window.Width || tribbleOrangeRec.Bottom >= window.Height || tribbleOrangeRec.Top > window.Height)
+            {
+                int side = generator.Next(0, 4);
+                if (side == 0)
+                {
+                    tribbleOrangeRec.X = 0;
+                    tribbleOrangeRec.Y = generator.Next(0, window.Height - tribbleOrangeRec.Height);
+                }
+                else if (side == 1)
+                {
+                    tribbleOrangeRec.X = window.Width - tribbleOrangeRec.Width;
+                    tribbleOrangeRec.Y = generator.Next(0, window.Height - tribbleOrangeRec.Height);
+                }
+                else if(side == 2) 
+                {
+                    tribbleOrangeRec.X = generator.Next(0, window.Width - tribbleOrangeRec.Width);
+                    tribbleOrangeRec.Y = 0;
+                }
+                else if (side == 3)
+                {
+                    tribbleOrangeRec.X = generator.Next(0, window.Width - tribbleOrangeRec.Width);
+                    tribbleOrangeRec.Y = window.Height - tribbleOrangeRec.Height;
+                }
+
+            }
             tribbleOrangeRec.Y += (int)tribbleOrangeSpeed.Y;
             if (tribbleOrangeRec.Bottom > window.Height || tribbleOrangeRec.Top < 0)
             {
                 tribbleOrangeSpeed.Y *= -1;
                 tribbleCoo.Play();
             }
-            tribbleOrangeRec.X += (int)tribbleOrangeSpeed.X;
+
+
 
             tribbleGreyRec.X += (int)tribbleGreySpeed.X;
             if (tribbleGreyRec.Right > window.Width || tribbleGreyRec.Left < 0)
