@@ -3,14 +3,26 @@ using Microsoft.Xna.Framework.Audio;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 
 namespace Monogame_3_Animation
 {
+    public enum Screen 
+    {
+        Intro,
+        TribbleYard
+    }
+
     public class Game1 : Game
     {
         private GraphicsDeviceManager _graphics;
         private SpriteBatch _spriteBatch;
+
+        Screen currentScreen;
+        MouseState mouseState;
+
+        Texture2D introBackground;
 
         List<Color> colors;
         List<Texture2D> texture2D;
@@ -88,6 +100,8 @@ namespace Monogame_3_Animation
             tribbleOrangeRec = new Rectangle(generator.Next(window.Width - 100), generator.Next(window.Height - 100), 100, 100);
             tribbleOrangeSpeed = new Vector2(0, 4);
 
+            currentScreen = Screen.Intro;
+
             base.Initialize();
             backgroundTexture = backgroundTextures[0];
         }
@@ -107,102 +121,84 @@ namespace Monogame_3_Animation
             backgroundTextures.Add(Content.Load<Texture2D>("Space"));
             backgroundTextures.Add(Content.Load<Texture2D>("Nebula"));
 
+            introBackground = (Content.Load<Texture2D>("tribble_intro"));
+
         }
 
         protected override void Update(GameTime gameTime)
         {
+            mouseState = Mouse.GetState();
             if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || Keyboard.GetState().IsKeyDown(Keys.Escape))
                 Exit();
 
-            tribbleCreamRec.X += (int)tribbleCreamSpeed.X;
-            if (tribbleCreamRec.Right > window.Width || tribbleCreamRec.Left < 0) 
+            if (currentScreen == Screen.Intro)
             {
-                colors[colors.Count-1] = RandomColor();
-                tribbleCreamColor = colors[generator.Next(colors.Count)];
-                tribbleCreamSpeed.X *= -1;
-                tribbleCoo.Play();
-            }
-            tribbleCreamRec.Y += (int)tribbleCreamSpeed.Y;
-            if (tribbleCreamRec.Bottom > window.Height || tribbleCreamRec.Top < 0)
-            {
-                colors[colors.Count - 1] = RandomColor();
-                tribbleCreamColor = colors[generator.Next(colors.Count)];
-                tribbleCreamSpeed.Y *= -1;
-                tribbleCoo.Play();
-            }
-
-            tribbleBrownRec.X += (int)tribbleBrownSpeed.X;
-            if (tribbleBrownRec.Right > window.Width || tribbleBrownRec.Left < 0)
-            {
-                tribbleBrownSpeed.X *= -1;
-                tribbleCoo.Play();
-                int backgroundNum = generator.Next(0, backgroundTextures.Count);
-
-                backgroundTexture = backgroundTextures[backgroundNum];
-
-            }
-            tribbleBrownRec.Y += (int)tribbleBrownSpeed.Y;
-            if (tribbleBrownRec.Bottom > window.Height || tribbleBrownRec.Top < 0)
-            {
-                backgroundNum++;
-                
-                tribbleBrownSpeed.Y *= -1;
-                tribbleCoo.Play();
-            }
-
-            //tribbleOrangeRec.X += (int)tribbleOrangeSpeed.X;
-            //if (tribbleOrangeRec.Right < 0 || tribbleOrangeRec.Left > window.Width || tribbleOrangeRec.Bottom >= window.Height || tribbleOrangeRec.Top > window.Height)
-            //{
-            //    int side = generator.Next(0, 4);
-            //    if (side == 0)
-            //    {
-            //        tribbleOrangeRec.X = 0;
-            //        tribbleOrangeRec.Y = generator.Next(0, window.Height - tribbleOrangeRec.Height);
-            //    }
-            //    else if (side == 1)
-            //    {
-            //        tribbleOrangeRec.X = window.Width - tribbleOrangeRec.Width;
-            //        tribbleOrangeRec.Y = generator.Next(0, window.Height - tribbleOrangeRec.Height);
-            //    }
-            //    else if(side == 2) 
-            //    {
-            //        tribbleOrangeRec.X = generator.Next(0, window.Width - tribbleOrangeRec.Width);
-            //        tribbleOrangeRec.Y = 0;
-            //    }
-            //    else if (side == 3)
-            //    {
-            //        tribbleOrangeRec.X = generator.Next(0, window.Width - tribbleOrangeRec.Width);
-            //        tribbleOrangeRec.Y = window.Height - tribbleOrangeRec.Height;
-            //    }
-
-            //}
-            tribbleOrangeRec.Y += (int)tribbleOrangeSpeed.Y;
-            this.Window.Title = tribbleOrangeRec.ToString();
-
-            // check to see if it goes off the bottom or top (can use the same if statement because the exact same thing happens in either case
-            if(tribbleOrangeRec.Top > window.Height && tribbleOrangeSpeed.Y > 0 || tribbleOrangeRec.Bottom < 0 && tribbleOrangeSpeed.Y < 0)
-            {
-               
-                int side = generator.Next(2, 4);
-                // Comes bac from the top
-                if (side == 2)
+                if (mouseState.LeftButton == ButtonState.Pressed) 
                 {
-                    tribbleOrangeRec.X = generator.Next(0, window.Width - tribbleOrangeRec.Width);
-                    tribbleOrangeRec.Y = -tribbleOrangeRec.Height;
+                    currentScreen = Screen.TribbleYard;
                 }
-                // comes back from the bottom
-                else if (side == 3)
+            }
+            else if (currentScreen == Screen.TribbleYard)
+            {
+                tribbleCreamRec.X += (int)tribbleCreamSpeed.X;
+                if (tribbleCreamRec.Right > window.Width || tribbleCreamRec.Left < 0)
                 {
-                    tribbleOrangeRec.X = generator.Next(0, window.Width - tribbleOrangeRec.Width);
-                    tribbleOrangeRec.Y = window.Height;
-                    tribbleOrangeSpeed.Y *= -1;
+                    colors[colors.Count - 1] = RandomColor();
+                    tribbleCreamColor = colors[generator.Next(colors.Count)];
+                    tribbleCreamSpeed.X *= -1;
+                    tribbleCoo.Play();
+                }
+                tribbleCreamRec.Y += (int)tribbleCreamSpeed.Y;
+                if (tribbleCreamRec.Bottom > window.Height || tribbleCreamRec.Top < 0)
+                {
+                    colors[colors.Count - 1] = RandomColor();
+                    tribbleCreamColor = colors[generator.Next(colors.Count)];
+                    tribbleCreamSpeed.Y *= -1;
+                    tribbleCoo.Play();
                 }
 
+                tribbleBrownRec.X += (int)tribbleBrownSpeed.X;
+                if (tribbleBrownRec.Right > window.Width || tribbleBrownRec.Left < 0)
+                {
+                    tribbleBrownSpeed.X *= -1;
+                    tribbleCoo.Play();
+                    int backgroundNum = generator.Next(0, backgroundTextures.Count);
+
+                    backgroundTexture = backgroundTextures[backgroundNum];
+
+                }
+                tribbleBrownRec.Y += (int)tribbleBrownSpeed.Y;
+                if (tribbleBrownRec.Bottom > window.Height || tribbleBrownRec.Top < 0)
+                {
+                    backgroundNum++;
+
+                    tribbleBrownSpeed.Y *= -1;
+                    tribbleCoo.Play();
+                }
+                tribbleOrangeRec.Y += (int)tribbleOrangeSpeed.Y;
+                this.Window.Title = tribbleOrangeRec.ToString();
+
+                // check to see if it goes off the bottom or top (can use the same if statement because the exact same thing happens in either case
+                if (tribbleOrangeRec.Top > window.Height && tribbleOrangeSpeed.Y > 0 || tribbleOrangeRec.Bottom < 0 && tribbleOrangeSpeed.Y < 0)
+                {
+
+                    int side = generator.Next(2, 4);
+                    // Comes bac from the top
+                    if (side == 2)
+                    {
+                        tribbleOrangeRec.X = generator.Next(0, window.Width - tribbleOrangeRec.Width);
+                        tribbleOrangeRec.Y = -tribbleOrangeRec.Height;
+                    }
+                    // comes back from the bottom
+                    else if (side == 3)
+                    {
+                        tribbleOrangeRec.X = generator.Next(0, window.Width - tribbleOrangeRec.Width);
+                        tribbleOrangeRec.Y = window.Height;
+                        tribbleOrangeSpeed.Y *= -1;
+                    }
+
+                }
             }
-            //Check to see if it goes off the top
-          
-
-
 
             tribbleGreyRec.X += (int)tribbleGreySpeed.X;
             if (tribbleGreyRec.Right > window.Width || tribbleGreyRec.Left < 0)
@@ -216,7 +212,6 @@ namespace Monogame_3_Animation
                 tribbleGreySpeed.Y *= -1;
                 scream.Play();
             }
-
             base.Update(gameTime);
         }
 
@@ -224,12 +219,20 @@ namespace Monogame_3_Animation
         {
             GraphicsDevice.Clear(Color.HotPink);
             _spriteBatch.Begin();
+            if (currentScreen == Screen.Intro)
+            {
+                _spriteBatch.Draw(introBackground, window, Color.White);
 
-            _spriteBatch.Draw(backgroundTexture, window, Color.White);
-            _spriteBatch.Draw(tribbleCreamTex, tribbleCreamRec, tribbleCreamColor);
-            _spriteBatch.Draw(tribbleBrownTex, tribbleBrownRec, Color.White);
-            _spriteBatch.Draw(tribbleGreyTex, tribbleGreyRec, Color.White);
-            _spriteBatch.Draw(tribbleOrangeTex, tribbleOrangeRec, Color.White);
+            }
+            else if (currentScreen == Screen.TribbleYard)
+            {
+                _spriteBatch.Draw(backgroundTexture, window, Color.White);
+                _spriteBatch.Draw(tribbleCreamTex, tribbleCreamRec, tribbleCreamColor);
+                _spriteBatch.Draw(tribbleBrownTex, tribbleBrownRec, Color.White);
+                _spriteBatch.Draw(tribbleGreyTex, tribbleGreyRec, Color.White);
+                _spriteBatch.Draw(tribbleOrangeTex, tribbleOrangeRec, Color.White);
+            }
+            
             _spriteBatch.End();
 
             base.Draw(gameTime);
