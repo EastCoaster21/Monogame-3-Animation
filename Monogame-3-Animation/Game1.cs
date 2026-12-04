@@ -10,8 +10,9 @@ namespace Monogame_3_Animation
 {
     public enum Screen 
     {
-        Intro,
-        TribbleYard
+        Intro = 0,
+        TribbleYard = 1,
+        Outro = 2,
     }
 
     public class Game1 : Game
@@ -23,6 +24,7 @@ namespace Monogame_3_Animation
         MouseState mouseState;
 
         Texture2D introBackground;
+        Texture2D outroBackground;
 
         List<Color> colors;
         List<Texture2D> texture2D;
@@ -122,6 +124,7 @@ namespace Monogame_3_Animation
             backgroundTextures.Add(Content.Load<Texture2D>("Nebula"));
 
             introBackground = (Content.Load<Texture2D>("tribble_intro"));
+            outroBackground = (Content.Load<Texture2D>)("tribble_death");
 
         }
 
@@ -136,6 +139,7 @@ namespace Monogame_3_Animation
                 if (mouseState.LeftButton == ButtonState.Pressed) 
                 {
                     currentScreen = Screen.TribbleYard;
+                    this.Window.Title = "Tribble Trouble";
                 }
             }
             else if (currentScreen == Screen.TribbleYard)
@@ -176,7 +180,7 @@ namespace Monogame_3_Animation
                     tribbleCoo.Play();
                 }
                 tribbleOrangeRec.Y += (int)tribbleOrangeSpeed.Y;
-                this.Window.Title = tribbleOrangeRec.ToString();
+                this.Window.Title = "Tribble Trouble";
 
                 // check to see if it goes off the bottom or top (can use the same if statement because the exact same thing happens in either case
                 if (tribbleOrangeRec.Top > window.Height && tribbleOrangeSpeed.Y > 0 || tribbleOrangeRec.Bottom < 0 && tribbleOrangeSpeed.Y < 0)
@@ -199,6 +203,14 @@ namespace Monogame_3_Animation
 
                 }
             }
+            if (currentScreen == Screen.Outro)
+            {
+                if (mouseState.RightButton == ButtonState.Pressed)
+                {
+                    currentScreen = Screen.Outro;
+                    this.Window.Title = "Tribble Trouble";
+                }
+            }
 
             tribbleGreyRec.X += (int)tribbleGreySpeed.X;
             if (tribbleGreyRec.Right > window.Width || tribbleGreyRec.Left < 0)
@@ -212,6 +224,7 @@ namespace Monogame_3_Animation
                 tribbleGreySpeed.Y *= -1;
                 scream.Play();
             }
+            
             base.Update(gameTime);
         }
 
@@ -232,7 +245,11 @@ namespace Monogame_3_Animation
                 _spriteBatch.Draw(tribbleGreyTex, tribbleGreyRec, Color.White);
                 _spriteBatch.Draw(tribbleOrangeTex, tribbleOrangeRec, Color.White);
             }
-            
+            if (currentScreen == Screen.Outro)
+            {
+                _spriteBatch.Draw(outroBackground, window, Color.White);
+            }
+
             _spriteBatch.End();
 
             base.Draw(gameTime);
